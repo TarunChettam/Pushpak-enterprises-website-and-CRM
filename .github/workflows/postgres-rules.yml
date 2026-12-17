@@ -1,4 +1,4 @@
-name: Postgres rules
+name: Postgres port
 
 # Runs the shared access cases (tests/emulator/rules.test.mjs and
 # roles.test.mjs) against the Postgres port of firestore.rules in
@@ -36,7 +36,8 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm --prefix tests/emulator install --no-audit --no-fund
+          npm --prefix functions install --no-audit --no-fund
       - name: Apply migrations
         run: tests/postgres/migrate.sh
-      - name: Access cases on Postgres
+      - name: Access cases, workflow journeys and adapter tests on Postgres
         run: npm run test:pg

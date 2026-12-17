@@ -35,6 +35,19 @@ npm run db:migrate:test      # rebuilds the test database from supabase/migratio
 npm run test:pg
 ```
 
+## Server functions
+
+`functions/index.js` runs unchanged on Postgres through `functions/pg/`:
+`firestore.js` is a stand-in for the Firestore Admin SDK, and `runtime.js`
+hands index.js stand-ins for the Firebase modules and exposes
+`dispatch` (change events), `call` (callable functions) and `schedule`.
+Every document change is recorded in `app.doc_events`
+(migration `…_doc_events.sql`) for the handlers to pick up.
+
+`npm run test:pg` also runs `tests/emulator/workflows.test.mjs` (whole
+journeys through rules and functions) on Postgres, via
+`tests/postgres/emulator-env.mjs`, plus adapter tests.
+
 While both backends exist, a change to `firestore.rules` needs the same change
 in `supabase/migrations` (a new migration file), and the shared case tables
 keep the two in step.
