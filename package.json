@@ -9,7 +9,7 @@
     "qa:report": "node scripts/publish-qa-results.mjs",
     "test:unit": "node --import ./tests/unit/setup.mjs --test \"tests/unit/**/*.test.mjs\"",
     "test:unit:ci": "mkdir -p qa-results/json && node --import ./tests/unit/setup.mjs --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./scripts/qa/node-json-reporter.mjs --test-reporter-destination=qa-results/json/frontend_qa.json \"tests/unit/**/*.test.mjs\"",
-    "test:pg": "node --import ./tests/postgres/register.mjs --test --test-concurrency=1 --test-reporter=spec tests/emulator/rules.test.mjs tests/emulator/roles.test.mjs tests/emulator/workflows.test.mjs tests/postgres/adapter.test.mjs tests/postgres/storage.test.mjs tests/postgres/browser-shim.test.mjs tests/postgres/import.test.mjs",
+    "test:pg": "node --import ./tests/postgres/register.mjs --test --test-concurrency=1 --test-reporter=spec tests/emulator/rules.test.mjs tests/emulator/roles.test.mjs tests/emulator/workflows.test.mjs tests/postgres/adapter.test.mjs tests/postgres/storage.test.mjs tests/postgres/browser-shim.test.mjs tests/postgres/import.test.mjs tests/desktop/sync.test.mjs",
     "db:migrate:test": "tests/postgres/migrate.sh",
     "build:edge": "node scripts/build-edge.mjs"
   },

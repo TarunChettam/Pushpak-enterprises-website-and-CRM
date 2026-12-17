@@ -1,0 +1,52 @@
+name: Windows app
+
+# Builds the offline Windows app (desktop/) on Windows, so the encrypted
+# SQLite module and the installer are known to build, and runs its window
+# smoke test on Linux. The installer is attached to the run (not published);
+# releases are made by the owner with "npm run release" (GitHub Releases).
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths: ["desktop/**", "assets/db/**", "crm/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          npm --prefix desktop install --no-audit --no-fund
+          npm --prefix desktop run copy-site
+      - name: App window, page bridge and offline answers
+        run: xvfb-run -a node tests/desktop/app-smoke.cjs
+
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install and build the encrypted SQLite module for Electron
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          npm run rebuild
+      - name: Build the installer (unsigned)
+        working-directory: desktop
+        run: npm run dist
+      - uses: actions/upload-artifact@v6
+        with:
+          name: makwell-crm-windows
+          path: desktop/dist/*.exe
+          retention-days: 14

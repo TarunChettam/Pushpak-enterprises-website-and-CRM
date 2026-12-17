@@ -147,4 +147,31 @@ async function remove(bucket, p) { return request(objPath(bucket, p), { method: 
 
 const http = { rpc, callFunction, authRequest, upload, signedUrl, remove };
 
-export function transport() { return globalThis.__CRM_TRANSPORT || http; }
+// In the Windows app (desktop/), document calls go to the app's local copy,
+// which syncs with the server; sign-in, functions and files stay online.
+// The page keeps the session and hands the app a fresh token for its syncs.
+let desktop = null;
+function desktopTransport(bridge) {
+  if (desktop) return desktop;
+  const fresh = async () => { await accessToken(); return getSession(); };
+  desktop = {
+    ...http,
+    async rpc(name, args) {
+      const out = await bridge.rpc(name, args, await fresh().catch(() => getSession()));
+      if (out && out.error) throw new BackendError(out.error.code, out.error.message);
+      return out ? out.value : null;
+    }
+  };
+  const tick = () => fresh().then((s) => { if (s) bridge.tick(s); }).catch(() => {});
+  setInterval(tick, 30000);
+  if (globalThis.addEventListener) globalThis.addEventListener('online', tick);
+  onSession((s) => { if (!s) bridge.signedOut(); else bridge.tick(s); });
+  tick();
+  return desktop;
+}
+
+export function transport() {
+  if (globalThis.__CRM_TRANSPORT) return globalThis.__CRM_TRANSPORT;
+  if (globalThis.__CRM_DESKTOP) return desktopTransport(globalThis.__CRM_DESKTOP);
+  return http;
+}

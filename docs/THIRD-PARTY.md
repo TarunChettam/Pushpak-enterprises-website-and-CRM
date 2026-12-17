@@ -10,6 +10,7 @@ external script host appears that is not listed here, or if any analytics / adve
 | `tile.openstreetmap.org` | OpenStreetMap map images (tiles) for the service-center finder; Leaflet itself is self-hosted in `assets/vendor/leaflet/` (BSD-2) | Find service center, only after the visitor taps "Show map" | IP and map area viewed, under the OSMF privacy policy; no cookies | Optional - the list works without it |
 | MSG91 (server-side only, `control.msg91.com` / `api.msg91.com`) | SMS / WhatsApp service updates to customers, sent by the Cloud Functions (`functions/messaging.js`); never loaded in a browser | not a page script | Customer mobile number, ticket number, technician name, visit date/time, completion code | Optional - off until Head Office switches it on and the key is set |
 | GitHub Pages | Static hosting | whole site | IP / request in host logs | Yes - hosting |
+| GitHub Releases (Windows app only) | The Windows app (`desktop/`) checks for and downloads its updates there | the installed Windows app, not the website | IP / request in host logs | Yes - app updates |
 
 Removed with the move to Supabase (December 2026): **Google Firebase** (`www.gstatic.com` SDK modules, Firestore, Storage, Functions, Auth) and **reCAPTCHA** (`www.google.com`).
 
