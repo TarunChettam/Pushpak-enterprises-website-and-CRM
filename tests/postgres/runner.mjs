@@ -1,7 +1,6 @@
 // Postgres twin of tests/emulator/runner.mjs: runs the same access cases
 // [who, op, target, data, expected] against the ported rules. Each case runs
 // in a transaction that is rolled back, so every case sees the same seed.
-// Cases on collections whose rules are not ported yet are skipped.
 import test from 'node:test';
 import assert from 'node:assert';
 import pg from 'pg';
@@ -24,14 +23,11 @@ function split(path, isCollection) {
   if (isCollection) return { coll: p.join('/'), id: null };
   return { coll: p.slice(0, -1).join('/'), id: p.at(-1) };
 }
-const ruleTable = (coll) => (coll.endsWith('/statusLog') ? 'status_log' : tableName(coll));
 
-let pool, ported;
+let pool;
 async function setup() {
   if (pool) return;
   pool = new pg.Pool({ connectionString: URL, max: 2 });
-  const { rows } = await pool.query("select p.proname from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'rules'");
-  ported = new Set(rows.map((r) => r.proname));
   const c = await pool.connect();
   try {
     await c.query('begin');
@@ -95,9 +91,14 @@ export async function attempt(who, op, target, data) {
     if (all === 0) {
       // Nothing to hide: ask the rule whether this caller could list such rows at all.
       const sub = coll.endsWith('/statusLog');
-      const ok = await as(who, async (c) => (await c.query(sub
-        ? "select rules.status_log_read($1, $2, '', '{}'::jsonb) ok"
-        : `select rules.${tableName(coll)}_read('', '{}'::jsonb) ok`, sub ? coll.split('/').slice(0, 2) : [])).rows[0].ok);
+      // The query's own == filters describe the rows it asks for (as Firestore checks a query).
+      const shape = JSON.stringify(Object.fromEntries(conds.filter((c) => c[1] === '==').map(([f, , v]) => [f, toPg(v)])));
+      const fn = sub ? 'status_log_read' : `${tableName(coll)}_read`;
+      const exists = await as('admin', async (c) => (await c.query("select to_regprocedure($1) is not null ok",
+        [sub ? 'rules.status_log_read(text,text,text,jsonb)' : `rules.${fn}(text,jsonb)`])).rows[0].ok);
+      const ok = exists && await as(who, async (c) => (await c.query(sub
+        ? "select rules.status_log_read($1, $2, '', $3::jsonb) ok"
+        : `select rules.${fn}('', $1::jsonb) ok`, sub ? [...coll.split('/').slice(0, 2), shape] : [shape])).rows[0].ok);
       if (!ok) { const e = new Error('permission-denied (rule)'); e.denied = true; throw e; }
       return;
     }
@@ -126,11 +127,8 @@ export function runCases(title, cases) {
       const t0 = Array.isArray(target) ? target[0] : target;
       const coll = op === 'add' || op === 'list' ? t0 : split(t0, false).coll;
       const label = `${who} ${op} ${Array.isArray(target) ? target.map((t) => (Array.isArray(t) ? t.join(' ') : t)).join(' where ') : target} -> ${expected}${note ? ' (' + note + ')' : ''}`;
-      test(label, async (t) => {
+      test(label, async () => {
         await setup();
-        const rt = ruleTable(coll);
-        const need = op === 'get' || op === 'list' ? [`${rt}_read`, `${rt}_get`] : [`${rt}_write`];
-        if (!need.some((f) => ported.has(f))) { t.skip('rules not ported yet'); return; }
         let err = null;
         try { await attempt(who, op, target, data); } catch (e) { err = e; }
         if (expected === 'allow') assert.ifError(err);

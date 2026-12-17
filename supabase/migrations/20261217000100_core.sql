@@ -23,8 +23,8 @@ create extension if not exists pgcrypto;
 create schema if not exists app;
 create schema if not exists rules;
 
-grant usage on schema app to anon, authenticated;
-grant usage on schema rules to anon, authenticated;
+grant usage on schema app to anon, authenticated, service_role;
+grant usage on schema rules to anon, authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- Caller identity
@@ -402,7 +402,7 @@ end $$;
 --   op 'delete'
 -- collection is 'serviceJobs' or, for a status log, 'serviceJobs/<id>/statusLog'.
 -- Returns {"id": ..., "data": ...} (data null after delete).
-create or replace function app.doc_write(collection text, doc_id text, op text, payload jsonb default '{}'::jsonb)
+create or replace function app.apply_write(collection text, doc_id text, op text, payload jsonb, check_now boolean)
 returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
 declare
@@ -447,14 +447,8 @@ begin
     rule_op := 'delete';
   end if;
 
-  if not trusted then
-    if t = 'status_log' then
-      if not coalesce(rules.status_log_write(rule_op, v_parent, v_parent_id, doc_id, old_d, new_d), false) then
-        raise exception 'permission-denied' using errcode = '42501';
-      end if;
-    elsif not app.check_rule(t, rule_op, doc_id, old_d, new_d) then
-      raise exception 'permission-denied' using errcode = '42501';
-    end if;
+  if not trusted and check_now then
+    perform app.require_rule(t, rule_op, v_parent, v_parent_id, doc_id, old_d, new_d);
   end if;
 
   if t = 'status_log' then
@@ -470,22 +464,52 @@ begin
     execute format('insert into public.%I (id, data) values ($1, $2) on conflict (id) do update set data = excluded.data', t)
       using doc_id, new_d;
   end if;
-  return jsonb_build_object('id', doc_id, 'data', new_d);
+  return jsonb_build_object('id', doc_id, 'data', new_d, 'check', jsonb_build_object(
+    't', t, 'op', rule_op, 'parent', v_parent, 'parent_id', v_parent_id, 'old', old_d, 'new', new_d, 'trusted', trusted));
 end $$;
+
+create or replace function app.require_rule(t text, rule_op text, v_parent text, v_parent_id text, doc_id text, old_d jsonb, new_d jsonb)
+returns void language plpgsql stable as $$
+begin
+  if t = 'status_log' then
+    if not coalesce(rules.status_log_write(rule_op, v_parent, v_parent_id, doc_id, old_d, new_d), false) then
+      raise exception 'permission-denied' using errcode = '42501';
+    end if;
+  elsif not app.check_rule(t, rule_op, doc_id, old_d, new_d) then
+    raise exception 'permission-denied' using errcode = '42501';
+  end if;
+end $$;
+
+create or replace function app.doc_write(collection text, doc_id text, op text, payload jsonb default '{}'::jsonb)
+returns jsonb
+language sql volatile security definer set search_path = public, pg_temp as $$
+  select app.apply_write(collection, doc_id, op, payload, true) - 'check'
+$$;
 
 -- Several writes, all or nothing (Firestore writeBatch / simple transactions).
 -- ops: [{"collection":..,"id":..,"op":..,"data":{..}}, ...]
+-- Every write is applied first and the rules are checked afterwards, so a
+-- rule that reads another document of the same batch sees it as written
+-- (Firestore getAfter()).
 create or replace function app.doc_batch(ops jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = public, pg_temp as $$
-declare o jsonb; out jsonb := '[]';
+declare o jsonb; r jsonb; c jsonb; results jsonb := '[]';
 begin
-  if jsonb_typeof(ops) <> 'array' or jsonb_array_length(ops) > 500 then
+  if jsonb_typeof(ops) <> 'array' or jsonb_array_length(ops) not between 1 and 500 then
     raise exception 'a batch holds 1 to 500 writes' using errcode = '22023';
   end if;
   for o in select * from jsonb_array_elements(ops) loop
-    out := out || jsonb_build_array(app.doc_write(o ->> 'collection', o ->> 'id', o ->> 'op', coalesce(o -> 'data', '{}')));
+    results := results || jsonb_build_array(app.apply_write(o ->> 'collection', o ->> 'id', o ->> 'op', coalesce(o -> 'data', '{}'), false));
   end loop;
-  return out;
+  for r in select * from jsonb_array_elements(results) loop
+    c := r -> 'check';
+    if not (c -> 'trusted')::boolean then
+      perform app.require_rule(c ->> 't', c ->> 'op', c ->> 'parent', c ->> 'parent_id', r ->> 'id',
+                               nullif(c -> 'old', 'null'::jsonb), nullif(c -> 'new', 'null'::jsonb));
+    end if;
+  end loop;
+  select coalesce(jsonb_agg(x - 'check'), '[]') into results from jsonb_array_elements(results) x;
+  return results;
 end $$;
 
 -- Single-document read (Firestore getDoc): uses rules.<table>_get when the
@@ -512,9 +536,9 @@ begin
   execute format('select data from public.%I where id = $1', t) into d using doc_id;
   if not trusted then
     if to_regprocedure(format('rules.%I(text,jsonb)', t || '_get')) is not null then
-      execute format('select rules.%I($1, $2)', t || '_get') into ok using doc_id, coalesce(d, '{}'::jsonb);
+      execute format('select rules.%I($1, $2)', t || '_get') into ok using doc_id, d;
     elsif to_regprocedure(format('rules.%I(text,jsonb)', t || '_read')) is not null then
-      execute format('select rules.%I($1, $2)', t || '_read') into ok using doc_id, coalesce(d, '{}'::jsonb);
+      execute format('select rules.%I($1, $2)', t || '_read') into ok using doc_id, d;
     else
       ok := false;
     end if;
@@ -524,6 +548,7 @@ begin
   return jsonb_build_object('id', doc_id, 'exists', d is not null, 'data', d);
 end $$;
 
+revoke all on function app.apply_write(text, text, text, jsonb, boolean) from public;
 revoke all on function app.doc_write(text, text, text, jsonb) from public;
 revoke all on function app.doc_batch(jsonb) from public;
 revoke all on function app.doc_get(text, text) from public;
