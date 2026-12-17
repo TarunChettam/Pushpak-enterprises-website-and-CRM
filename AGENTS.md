@@ -29,6 +29,12 @@ npx playwright test                       # browser tests (npx playwright instal
 - **Escape everything rendered into HTML** (`escapeHtml`). A stored-XSS sweep runs in CI.
 - **Third parties:** list them in `docs/THIRD-PARTY.md` and `privacy.html` before adding one.
 
+## AI agents in this repo
+
+- **QA runners** (`.claude/agents/qa-page-analyzer.md`, `qa-test-runner.md`, `/qa-my-app:*`) and the `automated-qa.yml` workflow: run and record browser QA. Keep these as the release gate.
+- **QA test design** (`/qa-test-design`, agents `qa-design-*`): decide what to test for a feature before writing tests. Adapted from Akansh09/agentic-qa-workflow.
+- **Maestro** (plugin `maestro@maestro-orchestrator`, enabled in `.claude/settings.json`): planning, build orchestration and review/security/perf/SEO/a11y audits (`/maestro:*`). Its plans go in `docs/maestro/plans/`; session state is git-ignored. Its rules do not override this file: no framework or build step, no `firebase deploy`, no push to `main` without the owner.
+
 ## Things not to do without the owner's say-so
 
 - Publish rules or functions (`firebase deploy`). The owner does this; always say clearly when a publish is needed.

@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "maestro-orchestrator": {
+      "source": {
+        "source": "github",
+        "repo": "josstei/maestro-orchestrate"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "maestro@maestro-orchestrator": true
+  }
+}
