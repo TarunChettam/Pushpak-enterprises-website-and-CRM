@@ -26,3 +26,6 @@ QA-tests/.qa-catalog/state/
 # Local QA My App run output and Playwright scratch output
 /QA-tests/results/
 /test-results/
+
+# Maestro orchestration session state (plans in docs/maestro/plans are kept)
+docs/maestro/state/
