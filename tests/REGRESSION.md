@@ -121,6 +121,7 @@ Locally, suites you did not run show as "no results" — that is expected.
 | SLA rules were only shown, never acted on | `functions/phase9c.test.js` (breach after the district rule's hours tells Head Office, the district's Area Manager and the center, once) |
 | Warehouse Profile showed "not built yet" | `closing-messages.spec.js` |
 | Pop-ups rebuilt as native browser dialogs (finder, cookie settings, Report Bug); Enter on Indian-language keyboards; stale page copies under assets/logos | `modern-web.spec.js`, `locator.spec.js` (tap outside, native modal), `trust-a11y.spec.js`, `browsers.spec.js` (Safari/Firefox fallback) |
+| Postgres move: the pages' Firebase calls (reads, writes, transactions, live updates, sign-in, uploads, callable functions) work over Supabase with the same error codes; file rules ported; the one-time copy keeps passwords, uids and file links and repeats no SMS | `tests/unit/backend-shim.test.mjs`, `tests/unit/migrate-convert.test.mjs`, `tests/postgres/browser-shim.test.mjs`, `tests/postgres/storage.test.mjs`, `tests/postgres/import.test.mjs` |
 
 When you fix a new bug, add a test that fails without the fix, add a row here,
 and raise the baseline.

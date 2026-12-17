@@ -2,9 +2,9 @@
 // Global reporter UI. Firestore is the primary bug store; attachments are
 // handled in Phase 11D. This module captures the authenticated reporter,
 // page/module context and creates a bugReports document.
-import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import { initializeApp, getApps, getApp } from '../assets/db/firebase-app.js';
+import { getAuth, onAuthStateChanged } from '../assets/db/firebase-auth.js';
+import { getFirestore, collection, addDoc, serverTimestamp } from '../assets/db/firebase-firestore.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCRqUdrKe2U2wF_4LI-6Yl7zdgmE5YhvQY',
@@ -163,7 +163,7 @@ onAuthStateChanged(auth, async user => {
   currentUser = user;
   if (!user) return;
   try {
-    const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js');
+    const { doc, getDoc } = await import('../assets/db/firebase-firestore.js');
     const snap = await getDoc(doc(db, 'users', user.uid));
     profile = snap.exists() ? snap.data() : null;
   } catch (e) {

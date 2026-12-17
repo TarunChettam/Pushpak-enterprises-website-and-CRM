@@ -22,9 +22,9 @@
   <div id="list" class="grid"><div class="empty loading">Checking your session…</div></div>
 </div>
 <script type="module">
-import {initializeApp,getApps,getApp} from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
-import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js';
-import {getFirestore,collection,query,where,orderBy,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import {initializeApp,getApps,getApp} from '../assets/db/firebase-app.js';
+import {getAuth,onAuthStateChanged} from '../assets/db/firebase-auth.js';
+import {getFirestore,collection,query,where,orderBy,onSnapshot} from '../assets/db/firebase-firestore.js';
 const config={apiKey:'AIzaSyCRqUdrKe2U2wF_4LI-6Yl7zdgmE5YhvQY',authDomain:'makwell-websiteandcrm.firebaseapp.com',projectId:'makwell-websiteandcrm',storageBucket:'makwell-websiteandcrm.firebasestorage.app',messagingSenderId:'673518655103',appId:'1:673518655103:web:1805d10de3c63eca23914a',measurementId:'G-YLM91W3YF1'};
 const app=getApps().length?getApp():initializeApp(config),auth=getAuth(app),db=getFirestore(app);let rows=[],filter='all';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

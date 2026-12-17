@@ -9,7 +9,7 @@
 // Needs window.TradeFinance (finance.js) and window.TradePricing.
 import {
   collection, doc, getDoc, getDocs, query, where, addDoc, setDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+} from "../assets/db/firebase-firestore.js";
 
 const F = () => window.TradeFinance;
 const inr = (n) => window.TradePricing.formatINR(n);

@@ -15,9 +15,13 @@ design" doc linked from the project.
   `rules.<table>_read(id, data)`, optional `rules.<table>_get(id, data)` (where
   Firestore allows `get` but not `list`) and `rules.<table>_write(op, id, old, new)`.
   Role helpers (`isSignedIn`, `isAdmin`, `inMyArea`, …) are `app.*` functions.
-- Browsers read through row-level security and write only through
-  `app.doc_write(collection, id, op, data)` and `app.doc_batch(ops)`, which keep
+- Browsers reach only schema `api` (the REST API exposes nothing else):
+  `api.doc_get`, `api.doc_query` (filters, order, limit, count; runs under
+  row-level security, so the read rules decide what comes back),
+  `api.doc_write(collection, id, op, data)` and `api.doc_batch(ops)`, which keep
   Firestore's set / merge / update / delete behaviour and apply the write rule.
+  A batch may carry `verify` entries (the documents a transaction read); it
+  fails with "aborted" if one changed, and the browser retries, as Firestore does.
   Server code uses the service role and bypasses both, like the Admin SDK.
 - Timestamps are stored as `{"$ts": "<ISO time>"}`. Writes may carry
   `{"$op": "serverTimestamp" | "delete" | "increment" | "arrayUnion" | "arrayRemove"}`.
@@ -67,3 +71,52 @@ Scheduling (`…_schedules.sql`) needs two Vault secrets per project:
 While both backends exist, a change to `firestore.rules` needs the same change
 in `supabase/migrations` (a new migration file), and the shared case tables
 keep the two in step.
+
+## The browser side
+
+The pages still call the Firebase v10 functions (`getDoc`, `onSnapshot`,
+`httpsCallable`, `signInWithPhoneNumber`, …) but import them from
+`assets/db/firebase-*.js`, stand-ins that talk to Supabase over `fetch`
+(no SDK, no build step). `assets/db/config.js` holds the project URL and the
+anon key (both public by design). Notes:
+
+- `onSnapshot` polls every 15 s (and right after this page writes); the CRM
+  uses it only for pop-up notifications.
+- Errors keep Firebase's codes (`permission-denied`, `functions/not-found`,
+  `auth/invalid-credential`, `storage/unauthorized`), so the pages' messages work.
+- The session lives in localStorage (`makwell-crm-session`), shared by tabs.
+  The Super Admin page's second app (used to create staff accounts) signs in
+  only in memory.
+- `getDownloadURL` returns a ten-year signed link, because the pages store
+  these links in documents (Firebase links never expired).
+
+Tests: `tests/unit/backend-shim.test.mjs` (a fake Supabase: what is sent and
+how answers and errors map) and `tests/postgres/browser-shim.test.mjs` (the
+stand-ins against the real migrated database, as different users).
+
+## Files (Storage)
+
+`storage.rules` is ported in `…_storage.sql`: one private bucket `uploads`
+with the same paths, and policies on `storage.objects` calling
+`app.storage_read(path)` / `app.storage_write(op, path, size, type)`. The
+bucket itself caps files at 10 MB, images and PDF. `tests/postgres/storage.test.mjs`
+runs the same cases as `tests/emulator/storage.test.mjs` (shared in
+`storage-cases.mjs`).
+
+## Cut-over (the owner does this, once)
+
+1. Create the Supabase project (region Mumbai, `ap-south-1`), then
+   `supabase link` and `supabase db push` (applies `migrations/`).
+2. Vault secrets `crm_project_url` and `crm_service_role_key` (see Edge
+   Functions above); `supabase functions deploy crm-events crm-call crm-cron`;
+   function secrets: the same ones `functions/.env` has today (MSG91 key, …).
+3. Auth settings: phone sign-in on, with an SMS provider (still to be chosen;
+   MSG91 can be used through Supabase's "Send SMS" hook). Site URL = the live site.
+4. Fill in `assets/db/config.js` (project URL and anon key).
+5. Freeze writes on Firebase (or pick a quiet hour), then run the copy:
+   `node scripts/migrate/copy-to-supabase.mjs --dry-run`, then without
+   `--dry-run`. It copies accounts (staff keep their passwords when the
+   Firebase password hash parameters are given; everyone keeps their uid),
+   files (stored links are rewritten) and documents, without re-running any
+   change handler, and checks the counts. It can be run again safely.
+6. Merge to `main` (publishes the site).

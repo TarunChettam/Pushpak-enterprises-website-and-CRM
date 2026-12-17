@@ -1,7 +1,7 @@
 // Files a spare-stock request (stockOps) for a service center or
 // technician and waits for the applySparesOp Cloud Function to apply or
 // refuse it. Stock and its ledger line are only ever changed server-side.
-import { collection, doc, getDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { collection, doc, getDoc, addDoc, serverTimestamp } from "../assets/db/firebase-firestore.js";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
