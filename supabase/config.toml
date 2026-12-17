@@ -1,0 +1,12 @@
+# Supabase project settings used by the CLI (supabase link / db push /
+# functions deploy). Only what differs from the defaults is listed.
+project_id = "makwell-crm"
+
+[functions.crm-events]
+verify_jwt = true
+
+[functions.crm-call]
+verify_jwt = true
+
+[functions.crm-cron]
+verify_jwt = true

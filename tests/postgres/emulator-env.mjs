@@ -29,7 +29,10 @@ export const future = (days) => ts(Date.now() + days * DAY);
 export function hydrate(v) { return toPg(v); }
 
 const pool = new pg.Pool({ connectionString: URL, max: 6 });
-const rt = load({ pool });
+// PG_RUNTIME=bundle runs the exact file deployed as Edge Functions.
+const rt = process.env.PG_RUNTIME === 'bundle'
+  ? (await import('../../supabase/functions/_shared/crm-runtime.js')).createCrmRuntime({ pool })
+  : load({ pool });
 
 // ---- background event processing -----------------------------------------
 let draining = Promise.resolve();

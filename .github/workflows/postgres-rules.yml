@@ -41,3 +41,11 @@ jobs:
         run: tests/postgres/migrate.sh
       - name: Access cases, workflow journeys and adapter tests on Postgres
         run: npm run test:pg
+      - name: Edge Function bundle is up to date
+        run: |
+          npm run build:edge
+          git diff --exit-code supabase/functions/_shared/crm-runtime.js
+      - name: Workflow journeys on the Edge Function bundle
+        env:
+          PG_RUNTIME: bundle
+        run: node --import ./tests/postgres/register.mjs --test --test-concurrency=1 --test-reporter=spec tests/emulator/workflows.test.mjs

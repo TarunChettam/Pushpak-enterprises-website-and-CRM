@@ -58,7 +58,27 @@ function parsePattern(doc) {
   return { coll: m[1], param: m[2] };
 }
 
-function load({ pool, indexPath = path.join(__dirname, '..', 'index.js'), adminAuth, storage } = {}) {
+// Node: hand index.js the stand-ins through a require hook.
+function requireIndex(modules, indexPath = path.join(__dirname, '..', 'index.js')) {
+  const orig = Module._load;
+  const resolved = require.resolve(indexPath);
+  delete require.cache[resolved];
+  // The hook stays installed: handlers require some modules lazily.
+  Module._load = function (request, parent, ...rest) {
+    if (Object.prototype.hasOwnProperty.call(modules, request)) return modules[request];
+    return orig.call(this, request, parent, ...rest);
+  };
+  return require(resolved);
+}
+
+function load(opts = {}) {
+  return createRuntime({ ...opts, loadIndex: opts.loadIndex || ((modules) => requireIndex(modules, opts.indexPath)) });
+}
+
+// loadIndex(modules) must evaluate functions/index.js with `modules` standing
+// in for the Firebase packages and return its exports (Node: requireIndex;
+// the Edge Function bundle: see pg/edge-entry.js).
+function createRuntime({ pool, loadIndex, adminAuth, storage }) {
   const db = new PgFirestore(pool);
   const reg = makeRegistry();
   const authShim = {
@@ -99,15 +119,7 @@ function load({ pool, indexPath = path.join(__dirname, '..', 'index.js'), adminA
     'firebase-admin/auth': authShim,
     'firebase-admin/storage': storageShim
   };
-  const orig = Module._load;
-  const resolved = require.resolve(indexPath);
-  delete require.cache[resolved];
-  Module._load = function (request, parent, ...rest) {
-    if (Object.prototype.hasOwnProperty.call(modules, request)) return modules[request];
-    return orig.call(this, request, parent, ...rest);
-  };
-  let exportsObj;
-  try { exportsObj = require(resolved); } finally { /* keep the hook: lazy requires inside handlers need it */ }
+  const exportsObj = loadIndex(modules);
   const byName = new Map(Object.entries(exportsObj));
   const nameOf = new Map([...byName].map(([n, h]) => [h, n]));
   for (const h of reg.handlers) { h.name = nameOf.get(h); if (h.kind === 'firestore') Object.assign(h, parsePattern(h.document)); }
@@ -165,4 +177,4 @@ function load({ pool, indexPath = path.join(__dirname, '..', 'index.js'), adminA
   return { db, handlers: reg.handlers, exports: exportsObj, dispatch, call, schedule, drain, HttpsError, HTTP_STATUS };
 }
 
-module.exports = { load, HttpsError, HTTP_STATUS };
+module.exports = { load, createRuntime, HttpsError, HTTP_STATUS };

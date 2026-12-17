@@ -48,6 +48,22 @@ Every document change is recorded in `app.doc_events`
 journeys through rules and functions) on Postgres, via
 `tests/postgres/emulator-env.mjs`, plus adapter tests.
 
+## Edge Functions
+
+`npm run build:edge` bundles `functions/index.js` with the runtime into
+`supabase/functions/_shared/crm-runtime.js` (CI fails if it is stale, and runs
+the workflow journeys on that exact file with `PG_RUNTIME=bundle`). Three
+functions wrap it:
+
+| Function | Called by | Does |
+| --- | --- | --- |
+| `crm-events` | the database after changes, and a one-minute sweep | runs trigger handlers for pending `app.doc_events` |
+| `crm-call/<name>` | the browser | callable functions, Firebase request/response shape |
+| `crm-cron` | pg_cron | `escalationSweep` hourly, `documentExpiryCheck` 08:00 IST |
+
+Scheduling (`…_schedules.sql`) needs two Vault secrets per project:
+`crm_project_url` and `crm_service_role_key`.
+
 While both backends exist, a change to `firestore.rules` needs the same change
 in `supabase/migrations` (a new migration file), and the shared case tables
 keep the two in step.
