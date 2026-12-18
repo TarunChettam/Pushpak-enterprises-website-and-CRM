@@ -66,14 +66,14 @@ test('every inline script on every page parses', () => {
   assert.deepStrictEqual(problems, []);
 });
 
-test('Firebase imports are real SDK exports, all from one SDK version', () => {
-  const versions = new Set();
+test('Firebase-style imports come from assets/db and are real SDK export names', () => {
   const problems = [];
   const files = [...PAGES, ...fs.readdirSync(path.join(ROOT, 'crm')).filter((f) => f.endsWith('.js')).map((f) => path.join(ROOT, 'crm', f))];
   for (const file of files) {
     const src = fs.readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']https:\/\/www\.gstatic\.com\/firebasejs\/([\d.]+)\/(firebase-[a-z]+)\.js["']/g)) {
-      versions.add(m[2]);
+    // The pages talk to the Postgres backend through assets/db, never the Firebase CDN.
+    if (/gstatic\.com\/firebasejs/.test(src)) problems.push(`${rel(file)}: imports the Firebase CDN instead of assets/db`);
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']((?:\.{1,2}\/)+)(?:assets\/)?db\/(firebase-[a-z]+)\.js["']/g)) {
       const allowed = SDK[m[3]];
       if (!allowed) { problems.push(`${rel(file)}: unknown module ${m[3]}`); continue; }
       for (const raw of m[1].split(',')) {
@@ -83,7 +83,6 @@ test('Firebase imports are real SDK exports, all from one SDK version', () => {
     }
   }
   assert.deepStrictEqual(problems, []);
-  assert.strictEqual(versions.size, 1, 'one Firebase SDK version everywhere: ' + [...versions].join(', '));
 });
 
 test('local module imports resolve and the imported names are exported', () => {

@@ -39,6 +39,9 @@ const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': 
 http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const s = session(req, res);
+  // The pages import assets/db/firebase-*.js (the live backend): serve the stubs instead.
+  const dbModule = /\/assets\/db\/(firebase-[a-z]+)\.js$/.exec(url.pathname);
+  if (dbModule) return send(res, 200, 'text/javascript', MODULES[dbModule[1]] || 'export {};');
   if (url.pathname.startsWith('/__stub/firebase-')) {
     const name = url.pathname.slice(8).replace(/\.js$/, '');
     return send(res, 200, 'text/javascript', MODULES[name] || 'export {};');

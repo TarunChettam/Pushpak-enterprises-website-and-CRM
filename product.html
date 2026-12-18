@@ -60,8 +60,8 @@ body{background:#f7f8fb}.product-page{overflow:hidden}.product-shell{max-width:1
 <footer><div class="wrap footer-inner"><span>© <span id="year"></span> Pushpak Enterprises. All rights reserved.</span><span class="foot-links"><a href="makwell/index.html">MakWell</a><a href="flyvision/index.html">Flyvision</a><a href="skevia/index.html">Skevia</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="cookies.html">Cookies</a><button type="button" class="linklike" data-cookie-settings>Cookie settings</button></span></div></footer>
 <nav class="tabbar" aria-label="Quick links"><a href="index.html">Home</a><a href="index.html#products">Products</a><a href="index.html#help">Support</a><a href="portal.html">Account</a></nav>
 <script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js';
-import {getFirestore,doc,getDoc,collection,getDocs,query,where,limit} from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+import {initializeApp} from './assets/db/firebase-app.js';
+import {getFirestore,doc,getDoc,collection,getDocs,query,where,limit} from './assets/db/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyCRqUdrKe2U2wF_4LI-6Yl7zdgmE5YhvQY',authDomain:'makwell-websiteandcrm.firebaseapp.com',projectId:'makwell-websiteandcrm',storageBucket:'makwell-websiteandcrm.firebasestorage.app',messagingSenderId:'673518655103',appId:'1:673518655103:web:1805d10de3c63eca23914a',measurementId:'G-YLM91W3YF1'};
 const db=getFirestore(initializeApp(firebaseConfig));
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));

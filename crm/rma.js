@@ -4,7 +4,7 @@
 // processBrandReturn); these screens raise, approve and ask for them.
 import {
   collection, doc, getDoc, getDocs, query, where, addDoc, updateDoc, runTransaction, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+} from "../assets/db/firebase-firestore.js";
 import { loadCatalog } from './tradeOrders.js';
 
 function esc(v) {

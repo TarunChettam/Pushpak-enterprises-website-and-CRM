@@ -72,11 +72,11 @@ button:hover:not(:disabled){background:#2449D6;transform:translateY(-1px)}
   </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { initializeApp } from "../assets/db/firebase-app.js";
   import {
     getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  } from "../assets/db/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "../assets/db/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCRqUdrKe2U2wF_4LI-6Yl7zdgmE5YhvQY",

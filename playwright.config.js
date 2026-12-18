@@ -13,7 +13,7 @@ module.exports = defineConfig({
     ['json', { outputFile: 'qa-results/playwright-results.json' }]
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/',
+    baseURL: process.env.BASE_URL || 'https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

@@ -7,7 +7,7 @@
 // Needs window.TradePricing (tradePricing.js, loaded with <script src>).
 import {
   collection, doc, getDoc, getDocs, query, where, addDoc, setDoc, updateDoc, deleteDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+} from "../assets/db/firebase-firestore.js";
 
 const TP = () => window.TradePricing;
 

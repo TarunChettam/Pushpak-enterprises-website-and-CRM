@@ -22,7 +22,7 @@ function eligible(url, origin) {
 
 test('crawl and validate the public site', async ({ browser, request }) => {
   const context = await browser.newContext();
-  const queue = [new URL('./', process.env.BASE_URL || 'https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/').href];
+  const queue = [new URL('./', process.env.BASE_URL || 'https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/').href];
   const seen = new Set();
   const failures = [];
   const visited = [];
@@ -64,7 +64,7 @@ test('crawl and validate the public site', async ({ browser, request }) => {
 
   const report = {
     generatedAt: new Date().toISOString(),
-    baseUrl: process.env.BASE_URL || 'https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/',
+    baseUrl: process.env.BASE_URL || 'https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/',
     maxPages: MAX_PAGES,
     pagesVisited: visited.length,
     pagesDiscovered: seen.size + queue.length,

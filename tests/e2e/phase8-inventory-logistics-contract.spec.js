@@ -56,7 +56,7 @@ test.describe('Phase 8 — inventory, spare parts and logistics contract', () =>
   });
 
   test('warehouse CRM surface remains authentication protected', async ({ page }) => {
-    const base = process.env.BASE_URL || 'https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/';
+    const base = process.env.BASE_URL || 'https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/';
     await page.goto(new URL('crm/CRMwarehouse.html', base).toString(), {
       waitUntil: 'domcontentloaded',
       timeout: 30_000,
