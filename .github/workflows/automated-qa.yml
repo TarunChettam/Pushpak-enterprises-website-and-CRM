@@ -118,7 +118,7 @@ jobs:
         id: public_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
           QA_MAX_PAGES: 150
         run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa-results/json/public_qa.json npx playwright test tests/e2e/site-smoke.spec.js tests/e2e/site-crawler.spec.js --reporter=list,json
 
@@ -126,7 +126,7 @@ jobs:
         id: crm_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
           QA_EMAIL: ${{ secrets.QA_EMAIL }}
           QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
           QA_ROLE: ${{ secrets.QA_ROLE }}
@@ -136,7 +136,7 @@ jobs:
         id: phase3_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
           QA_EMAIL: ${{ secrets.QA_EMAIL }}
           QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
           QA_ROLE: ${{ secrets.QA_ROLE }}
@@ -146,7 +146,7 @@ jobs:
         id: phase4_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
           QA_EMAIL: ${{ secrets.QA_EMAIL }}
           QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
           QA_ROLE: ${{ secrets.QA_ROLE }}
@@ -156,7 +156,7 @@ jobs:
         id: phase5_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
           QA_EMAIL: ${{ secrets.QA_EMAIL }}
           QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
           QA_ROLE: ${{ secrets.QA_ROLE }}
@@ -166,21 +166,21 @@ jobs:
         id: phase6_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
         run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa-results/json/phase6_qa.json npx playwright test tests/e2e/phase6-production-readiness.spec.js --reporter=list,json
 
       - name: Run Phase 7 customer lifecycle QA
         id: phase7_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
         run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa-results/json/phase7_qa.json npx playwright test tests/e2e/phase7-customer-lifecycle-contract.spec.js --reporter=list,json
 
       - name: Run Phase 8 inventory and logistics QA
         id: phase8_qa
         continue-on-error: true
         env:
-          BASE_URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/
+          BASE_URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/
         run: PLAYWRIGHT_JSON_OUTPUT_FILE=qa-results/json/phase8_qa.json npx playwright test tests/e2e/phase8-inventory-logistics-contract.spec.js --reporter=list,json
 
       - name: Run mobile QA (phones, this commit's files)
@@ -288,7 +288,7 @@ jobs:
         run: |
           ISSUE_TITLE="Automated QA: Site/CRM Test Failures"
           ISSUE_NUMBER=$(gh issue list --state open --search "Automated QA: Site/CRM Test Failures in:title" --json number --jq '.[0].number')
-          BODY="## Automated QA failure\n\nThe CI tests detected one or more failures.\n\n- Backend lifecycle QA: ${{ steps.backend_qa.outcome }}\n- Frontend unit QA: ${{ steps.frontend_qa.outcome }}\n- Rules & role QA: ${{ steps.rules_qa.outcome }}\n- Workflow QA: ${{ steps.workflow_qa.outcome }}\n- Mobile QA: ${{ steps.mobile_qa.outcome }}\n- Responsive QA: ${{ steps.responsive_qa.outcome }}\n- Outside-link QA: ${{ steps.links_qa.outcome }}\n- Security XSS QA: ${{ steps.security_qa.outcome }}\n- Dependency audit: ${{ steps.audit_qa.outcome }}\n- Performance QA: ${{ steps.perf_qa.outcome }}\n- Auto-fit QA: ${{ steps.fit_qa.outcome }}\n- Phase 9-10 Customer 360 & role QA: ${{ steps.phase9_qa.outcome }}\n- Regression gate: ${{ steps.regression_qa.outcome }} (see qa-results/regression.md)\n- Public QA: ${{ steps.public_qa.outcome }}\n- CRM Phase 2 QA: ${{ steps.crm_qa.outcome }}\n- CRM Phase 3 QA: ${{ steps.phase3_qa.outcome }}\n- CRM Phase 4 QA: ${{ steps.phase4_qa.outcome }}\n- CRM Phase 5 security QA: ${{ steps.phase5_qa.outcome }}\n- Phase 6 production readiness QA: ${{ steps.phase6_qa.outcome }}\n- Phase 7 customer lifecycle QA: ${{ steps.phase7_qa.outcome }}\n- Phase 8 inventory & logistics QA: ${{ steps.phase8_qa.outcome }}\n- Browser compatibility QA: ${{ steps.browsers_qa.outcome }}\n- Go-live gate: ${{ steps.go_live_gate.outcome }}\n- Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\n- Commit: $GITHUB_SHA\n- Base URL: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/\n- Generated: $(date -u '+%Y-%m-%d %H:%M UTC')\n\nSee the **pushpak-qa-report** artifact for the Playwright report, traces, screenshots and videos."
+          BODY="## Automated QA failure\n\nThe CI tests detected one or more failures.\n\n- Backend lifecycle QA: ${{ steps.backend_qa.outcome }}\n- Frontend unit QA: ${{ steps.frontend_qa.outcome }}\n- Rules & role QA: ${{ steps.rules_qa.outcome }}\n- Workflow QA: ${{ steps.workflow_qa.outcome }}\n- Mobile QA: ${{ steps.mobile_qa.outcome }}\n- Responsive QA: ${{ steps.responsive_qa.outcome }}\n- Outside-link QA: ${{ steps.links_qa.outcome }}\n- Security XSS QA: ${{ steps.security_qa.outcome }}\n- Dependency audit: ${{ steps.audit_qa.outcome }}\n- Performance QA: ${{ steps.perf_qa.outcome }}\n- Auto-fit QA: ${{ steps.fit_qa.outcome }}\n- Phase 9-10 Customer 360 & role QA: ${{ steps.phase9_qa.outcome }}\n- Regression gate: ${{ steps.regression_qa.outcome }} (see qa-results/regression.md)\n- Public QA: ${{ steps.public_qa.outcome }}\n- CRM Phase 2 QA: ${{ steps.crm_qa.outcome }}\n- CRM Phase 3 QA: ${{ steps.phase3_qa.outcome }}\n- CRM Phase 4 QA: ${{ steps.phase4_qa.outcome }}\n- CRM Phase 5 security QA: ${{ steps.phase5_qa.outcome }}\n- Phase 6 production readiness QA: ${{ steps.phase6_qa.outcome }}\n- Phase 7 customer lifecycle QA: ${{ steps.phase7_qa.outcome }}\n- Phase 8 inventory & logistics QA: ${{ steps.phase8_qa.outcome }}\n- Browser compatibility QA: ${{ steps.browsers_qa.outcome }}\n- Go-live gate: ${{ steps.go_live_gate.outcome }}\n- Workflow: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\n- Commit: $GITHUB_SHA\n- Base URL: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/\n- Generated: $(date -u '+%Y-%m-%d %H:%M UTC')\n\nSee the **pushpak-qa-report** artifact for the Playwright report, traces, screenshots and videos."
           if [ -z "$ISSUE_NUMBER" ]; then
             gh issue create --title "$ISSUE_TITLE" --body "$BODY"
           else

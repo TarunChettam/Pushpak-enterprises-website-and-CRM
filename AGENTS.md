@@ -4,7 +4,7 @@ Guidance for AI coding assistants (and new developers) working in this repositor
 
 ## What this is
 
-Pushpak Enterprises' website and CRM for the brands MakWell, Flyvision and Skevia. Plain HTML and JavaScript, Firebase backend (project `makwell-websiteandcrm`, functions in `asia-south1`, Node 22). Live site: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/ — it republishes on every push to `main`.
+Pushpak Enterprises' website and CRM for the brands MakWell, Flyvision and Skevia. Plain HTML and JavaScript, Firebase backend (project `makwell-websiteandcrm`, functions in `asia-south1`, Node 22). Live site: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/ — it republishes on every push to `main`.
 
 Read first: [docs/architecture.md](docs/architecture.md), [docs/database.md](docs/database.md), [docs/auth.md](docs/auth.md), [docs/testing.md](docs/testing.md). Everything is indexed in [docs/index.md](docs/index.md).
 
