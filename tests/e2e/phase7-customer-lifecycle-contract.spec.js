@@ -7,7 +7,7 @@ const Billing = require('../../functions/billing');
 
 test.describe('Phase 7 — Customer 360, product registration and warranty lifecycle', () => {
   test('public customer-service entry points are visible', async ({ page }) => {
-    const base = process.env.BASE_URL || 'https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/';
+    const base = process.env.BASE_URL || 'https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/';
     const response = await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 30_000 });
     expect(response.status()).toBeLessThan(400);
     await expect(page.locator('body')).toBeVisible();

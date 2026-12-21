@@ -7,7 +7,7 @@
 // Read-only: it never writes data. Uses the same Firebase app the page already
 // started, so there is no second sign-in or connection set-up.
 import { getFirestore, collection, query, where, orderBy, limit, onSnapshot, getDocs }
-  from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+  from '../assets/db/firebase-firestore.js';
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

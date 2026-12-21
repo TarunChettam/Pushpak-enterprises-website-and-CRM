@@ -4,7 +4,7 @@
 // files a stockReceipts document that processStockReceipt checks and books.
 import {
   collection, doc, getDoc, getDocs, query, where, addDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+} from "../assets/db/firebase-firestore.js";
 import { loadCatalog } from './tradeOrders.js';
 
 function esc(v) {

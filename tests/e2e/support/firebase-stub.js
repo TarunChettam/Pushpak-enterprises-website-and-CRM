@@ -77,7 +77,9 @@ const MODULES = { 'firebase-firestore': FIRESTORE, 'firebase-auth': AUTH, 'fireb
 // stub: { role, uid, profile, data: { collection: [docs] } } — omit role to be signed out.
 async function installFirebaseStub(page, stub = {}) {
   await page.addInitScript((s) => { window.__STUB = s; }, stub);
-  await page.route(/https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/(firebase-[a-z]+)\.js/, (route) => {
+  // The pages import assets/db/firebase-*.js (the Postgres backend); older
+  // copies used the Firebase CDN. Both are served the stand-ins below.
+  await page.route(/(https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+|\/assets\/db)\/(firebase-[a-z]+)\.js(\?.*)?$/, (route) => {
     const name = /(firebase-[a-z]+)\.js/.exec(route.request().url())[1];
     return route.fulfill({ contentType: 'text/javascript', body: MODULES[name] || 'export {};' });
   });

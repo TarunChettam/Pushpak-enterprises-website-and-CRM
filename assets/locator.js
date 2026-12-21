@@ -5,7 +5,7 @@
 // load only after the visitor taps "Show map", and the visitor's position is
 // read only after they tap "Use my location" — it never leaves the browser.
 import { getFirestore, collection, getDocs, query, where }
-  from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js';
+  from './db/firebase-firestore.js';
 
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

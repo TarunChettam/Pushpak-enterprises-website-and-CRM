@@ -613,16 +613,16 @@
 <script src="finance.js"></script>
 <script src="documents.js"></script>
 <script type="module">
-import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+import { initializeApp, deleteApp } from "../assets/db/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "../assets/db/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, getDocs, query, where, orderBy, limit, runTransaction, serverTimestamp, arrayUnion, getCountFromServer
-  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  } from "../assets/db/firebase-firestore.js";
   import * as Trade from './tradeOrders.js';
   import * as Fin from './tradeFinance.js';
   import * as PStock from './productStock.js';
   import * as Rma from './rma.js';
-  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-storage.js";
-  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-functions.js";
+  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "../assets/db/firebase-storage.js";
+  import { getFunctions, httpsCallable } from "../assets/db/firebase-functions.js";
   import { serverNumber, useNumberServer } from './numbers.js';
 
   const firebaseConfig = {

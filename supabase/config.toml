@@ -1,0 +1,26 @@
+# Supabase project settings used by the CLI (supabase link / db push /
+# functions deploy). Only what differs from the defaults is listed.
+project_id = "makwell-crm"
+
+[functions.crm-events]
+verify_jwt = true
+
+[functions.crm-call]
+verify_jwt = true
+
+[functions.crm-cron]
+verify_jwt = true
+
+# The REST API exposes only schema "api" (four functions: doc_get, doc_query,
+# doc_write, doc_batch). Tables and every other function stay private.
+[api]
+schemas = ["api"]
+extra_search_path = ["public", "extensions"]
+
+[auth]
+# Staff accounts are made by Head Office and sign in at once, as on Firebase.
+[auth.email]
+enable_confirmations = false
+
+[storage]
+file_size_limit = "10MiB"

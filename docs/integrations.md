@@ -5,7 +5,7 @@ The full third-party list and what each receives is in [THIRD-PARTY.md](THIRD-PA
 | Service | Used for | Notes |
 |---|---|---|
 | **Firebase** (project `makwell-websiteandcrm`) | Authentication, Firestore, Storage, Cloud Functions (`asia-south1`) | Blaze plan. SDK 10.13.0 loaded from gstatic |
-| **GitHub Pages** | Hosts the website; publishes on every push to `main` (`pages.yml`) | Live: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/ . Cannot set response headers |
+| **GitHub Pages** | Hosts the website; publishes on every push to `main` (`pages.yml`) | Live: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/ . Cannot set response headers |
 | **GitHub Actions** | `automated-qa.yml` (QA), `pages.yml` (deploy). The QA run also writes `crm/bug-data.json` for the Bug Tracker via a bot commit marked `[skip ci]` | Secrets: `QA_EMAIL`, `QA_PASSWORD`, `QA_ROLE` |
 | **reCAPTCHA** (via Firebase phone auth) | Invisible check before the customer OTP | `portal.html` |
 | **MSG91** | Automatic SMS / WhatsApp to customers: request received, technician assigned, visit scheduled, job completed, completion code | **Off by default**, see below |

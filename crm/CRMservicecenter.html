@@ -859,12 +859,12 @@
 <script src="appointment.js"></script>
 <script src="documents.js"></script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, getDocs, query, where, orderBy, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+import { initializeApp } from "../assets/db/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "../assets/db/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, getDocs, query, where, orderBy, runTransaction, serverTimestamp } from "../assets/db/firebase-firestore.js";
   import { runStockOp, runStockOpOrThrow } from './stockOps.js';
-  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-storage.js";
-  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-functions.js";
+  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "../assets/db/firebase-storage.js";
+  import { getFunctions, httpsCallable } from "../assets/db/firebase-functions.js";
   import { mountCloseConfirm, serverVerdict } from './close-confirm.js';
   import { serverNumber, useNumberServer } from './numbers.js';
 

@@ -5,13 +5,16 @@ external script host appears that is not listed here, or if any analytics / adve
 
 | Host | What | Where | Personal data sent | Needed? |
 |---|---|---|---|---|
-| `www.gstatic.com` | Firebase JS SDK (Auth, Firestore, Storage, Functions, App) modules, version-pinned | all pages that talk to the backend (public site forms, My Account, CRM) | Browser/IP details as for any script download; the SDK then talks to Google Firebase with the data in the privacy policy | Yes - it is the backend |
-| `www.google.com` | reCAPTCHA (loaded by Firebase Phone Auth) | My Account sign-in only | Technical signals (IP, browser) handled by Google | Yes - protects SMS sign-in from abuse |
+| Supabase (`<project>.supabase.co`, Mumbai region; API calls only, no script is loaded from it) | The backend: Postgres database, sign-in (email/password for staff, SMS code for customers), file storage and server functions. The pages talk to it through `assets/db/` (self-hosted) | all pages that talk to the backend (public site forms, My Account, CRM) | The data in the privacy policy; data is encrypted at rest and in transit | Yes - it is the backend |
+| SMS provider for sign-in codes (to be chosen; set in Supabase Auth, server-side only) | Sends the one-time sign-in code | My Account sign-in only | Mobile number and the code | Yes - SMS sign-in |
 | `tile.openstreetmap.org` | OpenStreetMap map images (tiles) for the service-center finder; Leaflet itself is self-hosted in `assets/vendor/leaflet/` (BSD-2) | Find service center, only after the visitor taps "Show map" | IP and map area viewed, under the OSMF privacy policy; no cookies | Optional - the list works without it |
 | MSG91 (server-side only, `control.msg91.com` / `api.msg91.com`) | SMS / WhatsApp service updates to customers, sent by the Cloud Functions (`functions/messaging.js`); never loaded in a browser | not a page script | Customer mobile number, ticket number, technician name, visit date/time, completion code | Optional - off until Head Office switches it on and the key is set |
 | GitHub Pages | Static hosting | whole site | IP / request in host logs | Yes - hosting |
+| GitHub Releases (Windows app only) | The Windows app (`desktop/`) checks for and downloads its updates there | the installed Windows app, not the website | IP / request in host logs | Yes - app updates |
 
-Removed in this audit: **Google Fonts** (`fonts.googleapis.com`, `fonts.gstatic.com`). Inter and Manrope are now served from
+Removed with the move to Supabase (December 2026): **Google Firebase** (`www.gstatic.com` SDK modules, Firestore, Storage, Functions, Auth) and **reCAPTCHA** (`www.google.com`).
+
+Removed in an earlier audit: **Google Fonts** (`fonts.googleapis.com`, `fonts.gstatic.com`). Inter and Manrope are now served from
 `assets/fonts/` (SIL OFL 1.1), so visiting a page no longer contacts Google for fonts.
 
 Not present (and checked by the test): Google Analytics / Tag Manager, Meta pixel, Hotjar, Clarity, Segment, Mixpanel, ad networks, social widgets, chat widgets.

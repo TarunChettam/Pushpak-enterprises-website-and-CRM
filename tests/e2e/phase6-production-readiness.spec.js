@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const PUBLIC_BASE = process.env.BASE_URL || 'https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/';
+const PUBLIC_BASE = process.env.BASE_URL || 'https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/';
 
 const publicPages = [
   '',

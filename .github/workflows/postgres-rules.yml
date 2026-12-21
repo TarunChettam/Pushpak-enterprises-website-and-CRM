@@ -1,0 +1,51 @@
+name: Postgres port
+
+# Runs the shared access cases (tests/emulator/rules.test.mjs and
+# roles.test.mjs) against the Postgres port of firestore.rules in
+# supabase/migrations. No Firebase or Java needed.
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PG_TEST_URL: postgres://postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          npm --prefix tests/emulator install --no-audit --no-fund
+          npm --prefix functions install --no-audit --no-fund
+      - name: Apply migrations
+        run: tests/postgres/migrate.sh
+      - name: Access cases, workflow journeys and adapter tests on Postgres
+        run: npm run test:pg
+      - name: Edge Function bundle is up to date
+        run: |
+          npm run build:edge
+          git diff --exit-code supabase/functions/_shared/crm-runtime.js
+      - name: Workflow journeys on the Edge Function bundle
+        env:
+          PG_RUNTIME: bundle
+        run: node --import ./tests/postgres/register.mjs --test --test-concurrency=1 --test-reporter=spec tests/emulator/workflows.test.mjs

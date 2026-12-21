@@ -4,7 +4,7 @@ Guidance for AI coding assistants (and new developers) working in this repositor
 
 ## What this is
 
-Pushpak Enterprises' website and CRM for the brands MakWell, Flyvision and Skevia. Plain HTML and JavaScript, Firebase backend (project `makwell-websiteandcrm`, functions in `asia-south1`, Node 22). Live site: https://tarun1203.github.io/Pushpak-enterprises-website-and-CRM/ — it republishes on every push to `main`.
+Pushpak Enterprises' website and CRM for the brands MakWell, Flyvision and Skevia. Plain HTML and JavaScript, Firebase backend (project `makwell-websiteandcrm`, functions in `asia-south1`, Node 22). Live site: https://tarunchettam.github.io/Pushpak-enterprises-website-and-CRM/ — it republishes on every push to `main`.
 
 Read first: [docs/architecture.md](docs/architecture.md), [docs/database.md](docs/database.md), [docs/auth.md](docs/auth.md), [docs/testing.md](docs/testing.md). Everything is indexed in [docs/index.md](docs/index.md).
 
@@ -22,6 +22,7 @@ npx playwright test                       # browser tests (npx playwright instal
 - **`crm/` is git-ignored.** New files there need `git add -f`.
 - **Business logic goes in `functions/` modules** that can be tested without Firebase; `functions/index.js` only wires them.
 - **The browser is never the authority.** Add or change a rule in `firestore.rules` / `storage.rules` whenever you add data access, and a test in `tests/emulator/`.
+- **Postgres port in progress** ([supabase/README.md](supabase/README.md)): until cut-over, a rule change in `firestore.rules` also needs a new migration in `supabase/migrations`; `npm run test:pg` runs the same access cases on both. Pages import the Firebase API from `assets/db/` (stand-ins over Supabase), not the CDN.
 - **Server-only fields** (`routing`, `customerConfirmation`, `stockCheck`, …) are written by functions; keep the rules rejecting them from browsers.
 - **Every change gets a test.** After adding tests, raise the minimums in `tests/regression-baseline.json` and add a row to `tests/REGRESSION.md`.
 - **Tests must not depend on today's date or weekday**, and must not type into hidden modal fields without `revealModals()` ([docs/testing.md](docs/testing.md)).

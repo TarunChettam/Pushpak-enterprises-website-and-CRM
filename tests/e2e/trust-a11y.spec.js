@@ -36,7 +36,7 @@ test('legal pages: privacy, terms and cookie policy exist, are linked from every
   }
   await open(page, 'privacy.html', null, { consent: true });
   const text = await page.locator('main').innerText();
-  for (const w of ['Digital Personal Data Protection', 'Firebase', 'reCAPTCHA', 'GitHub Pages', 'withdraw', 'How long we keep it', 'Grievance', 'do not sell']) expect(text, w).toContain(w);
+  for (const w of ['Digital Personal Data Protection', 'Supabase', 'Mumbai', 'GitHub Pages', 'withdraw', 'How long we keep it', 'Grievance', 'do not sell']) expect(text, w).toContain(w);
   for (const p of ['index.html', 'product.html', 'makwell/index.html', 'flyvision/index.html', 'skevia/index.html', 'portal.html', '404.html']) {
     await open(page, p, null, { consent: true });
     for (const l of ['privacy.html', 'terms.html', 'cookies.html']) await expect(page.locator(`a[href$="${l}"]`).first(), p + ' ' + l).toBeAttached();
@@ -126,7 +126,7 @@ test('source audit: no Google Fonts, analytics or tracker scripts anywhere in th
     for (const m of t.matchAll(/<(?:script|link)[^>]+(?:src|href)=["'](https?:\/\/[^"']+)/gi)) { const u = new URL(m[1]); if (!/\.(png|jpe?g|svg|webp|ico)$/i.test(u.pathname) && !/schema\.org|w3\.org/.test(u.host)) hosts.add(u.host); }
     for (const m of t.matchAll(/from\s+['"](https?:\/\/[^'"]+)/g)) hosts.add(new URL(m[1]).host);
   }
-  const allowed = ['www.gstatic.com', 'www.google.com'];
+  const allowed = []; // the backend is reached through self-hosted assets/db, never a script CDN
   const extra = Array.from(hosts).filter((h) => !allowed.includes(h));
   expect(extra, 'every external script host is listed in docs/THIRD-PARTY.md').toEqual([]);
   const doc = fs.readFileSync(path.join(ROOT, 'docs/THIRD-PARTY.md'), 'utf8');
